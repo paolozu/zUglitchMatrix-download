@@ -15,4 +15,4 @@ Visual per DJ set che ascoltano la musica dal microfono e cambiano sul drop, da 
 
 **Luci lampeggianti:** i drop hanno lampi forti. Non usarla dove c'è chi soffre di epilessia fotosensibile.
 
-Qui ci sono solo l'installer, nelle release, e la pagina. L'app si usa gratis; il codice e i visual restano del loro autore. Non è collegata a DJUCED, Hercules, Teenage Engineering, Vivaldi o Apple.
+Qui ci sono solo l'installer, nelle release, e la pagina. L'app non è collegata a DJUCED, Hercules, Teenage Engineering, Vivaldi o Apple.
