@@ -76,6 +76,34 @@
   .facts { margin: 40px 0 0; display: grid; gap: 24px; }
   .facts p { font-size: 16px; }
 
+  /* I mondi: la fascia è quella dello STACCO dell'app (held.ts), e fa da finestra dell'ascensore. */
+  .worlds { position: relative; scroll-margin-top: -72px; margin-top: 128px; padding: 0; height: 100svh; min-height: 720px; max-height: 1100px; overflow: hidden; display: flex; flex-direction: column; isolation: isolate; }
+  .worlds canvas, .worlds .still { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  .worlds .still { object-fit: cover; opacity: .4; clip-path: inset(24% 0); }
+  .worlds canvas { opacity: 0; }
+  .worlds.live canvas { opacity: 1; }
+  .worlds.live .still { visibility: hidden; }
+  .worlds::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to left, #000c, #0000 34%), linear-gradient(#000 4%, #0000 34%, #0000 66%, #000 96%); }
+  .worlds::before, .worlds .fade { transition: opacity .5s; }
+  .worlds.drop::before, .worlds.drop .fade { opacity: 0; transition-duration: .08s; }
+  .worlds .room { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; padding-block: 40px 32px; }
+  .worlds .words { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; pointer-events: none; }
+  .worlds .words p { max-width: 54ch; margin-top: 16px; }
+  .worlds .here { font: 900 clamp(38px, 7.6vw, 120px)/.9 var(--display); letter-spacing: -.045em; }
+  .worlds .here + p { min-height: 1.6em; color: var(--ink); }
+  .lift { position: relative; align-self: center; list-style: none; margin: 0; padding: 0 0 0 26px; }
+  .lift::before { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 1px; background: #4a4a4a; }
+  .lift::after { content: ""; position: absolute; left: 0; top: 0; width: 7px; height: calc(100% / 9); background: var(--ink); transform: translateY(calc(var(--floor) * 100%)); transition: transform .85s cubic-bezier(.6, 0, .2, 1); }
+  .lift button { display: block; width: 100%; height: 46px; padding: 0; border: 0; background: none; color: var(--muted); font: 700 17px var(--display); letter-spacing: -.01em; text-align: left; cursor: pointer; }
+  .lift button:hover, .lift [aria-pressed=true] { color: var(--ink); }
+  .hold { position: relative; display: block; width: 100%; height: 76px; padding: 0; border: 0; border-block: 1px solid var(--line); background: #000; color: var(--ink); font: 500 14px var(--mono); cursor: pointer; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .hold:focus-visible { outline-offset: -4px; }
+  .hold i { position: absolute; inset-block: 0; width: 50%; background: #262626; transform: scaleX(var(--in, 0)); }
+  .hold i:first-of-type { left: 0; transform-origin: left; }
+  .hold i:last-of-type { right: 0; transform-origin: right; }
+  .hold span { position: relative; }
+  .worlds.drop .hold i { background: var(--drop); }
+
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 56px; }
   .grid button { position: relative; padding: 0; border: 0; background: #000; cursor: pointer; aspect-ratio: 16 / 9; overflow: hidden; }
   .grid img, .grid video { position: absolute; inset: 0; height: 100%; object-fit: cover; }
@@ -110,15 +138,23 @@
     .track .stop { width: 60px; }
     .track .part { padding: 0 8px; font-size: 10px; }
     .top nav a:not(:last-child) { display: none; }
+    .worlds { margin-top: 88px; min-height: 640px; }
+    .worlds .room { column-gap: 12px; padding-block: 24px; }
+    .worlds .words p { font-size: 15px; line-height: 1.5; }
+    .worlds .words > :first-child { margin-right: -100px; }
+    .worlds .words .here + p { min-height: 4.5em; margin-top: 10px; }
+    .worlds .here { font-size: clamp(26px, 8.2vw, 72px); }
+    .lift { align-self: end; padding-left: 18px; }
+    .lift button { height: 44px; font-size: 14px; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lift::after, .worlds::before, .worlds .fade { transition: none; } }
 </style>
 </head>
 <body>
 
 <header class="top"><div class="wrap">
   <a class="name" href="#su">zUglitchMatrix</a>
-  <nav aria-label="Sezioni"><a href="#visual">Visual</a><a href="#installa">Installa</a><a href="#novita">Novità</a></nav>
+  <nav aria-label="Sezioni"><a href="#mondi">Mondi</a><a href="#visual">Visual</a><a href="#installa">Installa</a><a href="#novita">Novità</a></nav>
 </div></header>
 
 <main id="su">
@@ -130,8 +166,8 @@
         <div class="under">
         <p>zUglitchMatrix ascolta la musica dal microfono e muove i visual sul proiettore. Nel build-up la tensione sale, sul drop cambiano. Tu pensi a mixare.</p>
         <div class="get">
-          <a class="btn" data-dmg href="https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.3/zUglitchMatrix-2026.12.26.3-Apple.dmg">Scarica per Mac</a>
-          <p>Versione <span data-version>2026.12.26.3</span>, <span data-mb>76</span> MB, gratis.<br>Per processori Apple, M1 e successivi.</p>
+          <a class="btn" data-dmg href="https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.4/zUglitchMatrix-2026.12.26.4-Apple.dmg">Scarica per Mac</a>
+          <p>Versione <span data-version>2026.12.26.4</span>, <span data-mb>84</span> MB, gratis.<br>Per processori Apple, M1 e successivi.</p>
         </div>
         </div>
       </div></div>
@@ -158,27 +194,53 @@
     <img class="shot" src="img/serata.webp" width="1440" height="900" loading="lazy" alt="La schermata Serata: il visual in onda, il prossimo e i comandi">
   </div></section>
 
+  <section class="worlds" id="mondi" aria-labelledby="mondi-titolo">
+    <img class="still" src="img/mondi.webp" alt="" loading="lazy">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap room fade">
+      <div class="words">
+        <div>
+          <h2 id="mondi-titolo">Un brano, un mondo</h2>
+          <p>Ogni brano ha cinque visual suoi, e al drop torna sempre lo stesso. I mondi sono i piani di un palazzo: più il brano è forte, più si sale. È la versione 9, in beta.</p>
+        </div>
+        <div aria-live="polite"><div class="here">SOTTOTERRA</div><p>garage, linee, scale mobili, la stanza dei cunei</p></div>
+      </div>
+      <ol class="lift" style="--floor:8" aria-label="I nove mondi, dal piano più alto al più basso">
+        <li><button type="button" data-world="luce" data-note="lampadine, acido, specchi, lamiera forata" aria-pressed="false">LUCE</button></li>
+        <li><button type="button" data-world="citta" data-note="il taxi, il palazzo, le rotaie, gli ombrelli" aria-pressed="false">CITTÀ</button></li>
+        <li><button type="button" data-world="fumo" data-note="fumo, corvi, porte che sbattono, il muro di casse" aria-pressed="false">FUMO</button></li>
+        <li><button type="button" data-world="macchine" data-note="la cassetta, il codice, la radio, lo strumento che sputa bassi" aria-pressed="false">MACCHINE</button></li>
+        <li><button type="button" data-world="pezza" data-note="la pezza cucita, il telaio, il nodo, le strisce che si sciolgono" aria-pressed="false">PEZZA</button></li>
+        <li><button type="button" data-world="ferro" data-note="pesi, ingranaggi, molle, catene, la ventola" aria-pressed="false">FERRO</button></li>
+        <li><button type="button" data-world="creature" data-note="il busto, il gufo, il respiro, la farfalla, la maschera" aria-pressed="false">CREATURE</button></li>
+        <li><button type="button" data-world="forma" data-note="una cosa sola nel nero" aria-pressed="false">UNA FORMA</button></li>
+        <li><button type="button" data-world="sottoterra" data-note="garage, linee, scale mobili, la stanza dei cunei" aria-pressed="true">SOTTOTERRA</button></li>
+      </ol>
+    </div>
+    <button class="hold" type="button" aria-label="Tieni premuto per il build-up, lascia per il drop"><i></i><i></i><span>TIENI PREMUTO, POI LASCIA</span></button>
+  </section>
+
   <section id="visual"><div class="wrap">
-    <h2>Più di cento visual</h2>
-    <p class="lead">Li disegna il Mac in quel momento, non sono video: si muovono con la cassa e il basso di quello che stai suonando. In bianco e nero, al massimo con un colore solo.</p>
+    <h2>Più di 170 visual</h2>
+    <p class="lead">Li disegna il Mac in quel momento, non sono video: si muovono con la cassa e il basso di quello che stai suonando. Quasi tutti in bianco e nero. Cinquantacinque sono noir: una cosa sola, su nero.</p>
     <div class="grid">
 <!-- le caselle: ferme, si muovono quando ci passi sopra o le premi -->
       <button type="button" data-video="video/dead-tape.mp4" aria-label="Guarda il visual Dead Tape in movimento"><img src="img/dead-tape.webp" alt="" loading="lazy"></button>
-      <button type="button" data-video="video/speaker-wall.mp4" aria-label="Guarda il visual Speaker Wall in movimento"><img src="img/speaker-wall.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/black-whale.mp4" aria-label="Guarda il visual Black Whale in movimento"><img src="img/black-whale.webp" alt="" loading="lazy"></button>
       <button type="button" data-video="video/night-owl.mp4" aria-label="Guarda il visual Night Owl in movimento"><img src="img/night-owl.webp" alt="" loading="lazy"></button>
-      <button type="button" data-video="video/listening-post.mp4" aria-label="Guarda il visual Listening Post in movimento"><img src="img/listening-post.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/pierced-ball.mp4" aria-label="Guarda il visual Pierced Ball in movimento"><img src="img/pierced-ball.webp" alt="" loading="lazy"></button>
       <button type="button" data-video="video/cracked-bust.mp4" aria-label="Guarda il visual Cracked Bust in movimento"><img src="img/cracked-bust.webp" alt="" loading="lazy"></button>
       <button type="button" data-video="video/night-loom.mp4" aria-label="Guarda il visual Night Loom in movimento"><img src="img/night-loom.webp" alt="" loading="lazy"></button>
       <button type="button" data-video="video/flap-board.mp4" aria-label="Guarda il visual Flap Board in movimento"><img src="img/flap-board.webp" alt="" loading="lazy"></button>
-      <button type="button" data-video="video/tight-knot.mp4" aria-label="Guarda il visual Tight Knot in movimento"><img src="img/tight-knot.webp" alt="" loading="lazy"></button>
-      <button type="button" data-video="video/black-umbrellas.mp4" aria-label="Guarda il visual Black Umbrellas in movimento"><img src="img/black-umbrellas.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/taut-chain.mp4" aria-label="Guarda il visual Taut Chain in movimento"><img src="img/taut-chain.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/black-hand.mp4" aria-label="Guarda il visual Black Hand in movimento"><img src="img/black-hand.webp" alt="" loading="lazy"></button>
     </div>
   </div></section>
 
   <section><div class="wrap">
     <h2>Da DJ o da VJ</h2>
     <div class="ways">
-      <div><h3>DJ</h3><p>I visual vanno da soli mentre mixi. Dal pannello vedi che cosa viene dopo, fai partire un drop a mano e aggiungi dieci effetti con i tasti da 1 a 0.</p></div>
+      <div><h3>DJ</h3><p>I visual vanno da soli mentre mixi. Dal pannello vedi che cosa viene dopo, fai partire un drop a mano e aggiungi dieci effetti con i tasti da 1 a 0. Nella 9 un KO II può suonare la stazione effetti e fare da microfono per gli annunci.</p></div>
       <div><h3>VJ</h3><p>I visual li suoni tu con i pad di un KO II (EP-133). Ogni colpo parte subito, senza aspettare il battito. Va bene anche con una band.</p></div>
     </div>
   </div></section>
@@ -187,7 +249,7 @@
     <h2>Installa</h2>
     <ol class="steps">
       <li><h3>Vivaldi</h3><p>L'app si apre in questo browser gratuito. <a href="https://vivaldi.com/download/">Scaricalo</a> e mettilo in Applicazioni.</p></li>
-      <li><h3>zUglitchMatrix</h3><p><a data-dmg href="https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.3/zUglitchMatrix-2026.12.26.3-Apple.dmg">Scarica il file</a>, aprilo e trascina l'app in Applicazioni.</p></li>
+      <li><h3>zUglitchMatrix</h3><p><a data-dmg href="https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.4/zUglitchMatrix-2026.12.26.4-Apple.dmg">Scarica il file</a>, aprilo e trascina l'app in Applicazioni.</p></li>
       <li><h3>Prima apertura</h3><p>macOS la blocca, perché non ha il certificato a pagamento di Apple. Vai in Impostazioni di Sistema, Privacy e sicurezza, in fondo, e premi «Apri comunque».</p></li>
       <li><h3>Microfono</h3><p>Nel menu dell'app scegli una volta «Prima configurazione» e dai il permesso. Poi scegli DJ o VJ.</p></li>
     </ol>
@@ -195,7 +257,7 @@
 
   <section class="news" id="novita"><div class="wrap">
     <h2>Novità</h2>
-    <p>Versione <span data-version>2026.12.26.3</span><span data-day></span>. <a href="https://github.com/paolozu/zUglitchMatrix-download/releases">Tutte le versioni</a></p>
+    <p>Versione <span data-version>2026.12.26.4</span><span data-day></span>. <a href="https://github.com/paolozu/zUglitchMatrix-download/releases">Tutte le versioni</a></p>
     <ul id="novita-elenco"></ul>
   </div></section>
 
@@ -203,10 +265,11 @@
     <h2>Da sapere</h2>
     <dl>
       <div><dt>Luci lampeggianti</dt><dd>I drop hanno lampi forti. Non usarla dove c'è chi soffre di epilessia fotosensibile, e avvisa il locale.</dd></div>
+      <div><dt>Più proiettori</dt><dd>Con almeno due schermi esterni scegli «Tutti i proiettori» all'avvio: la stessa immagine va su tutti.</dd></div>
       <div><dt>Internet</dt><dd>Serve solo per scaricarla. In serata funziona senza rete.</dd></div>
       <div><dt>I tuoi dati</dt><dd>Restano sul Mac: immagini, drop confermati, impostazioni. L'audio del microfono viene ascoltato e non esce dal computer.</dd></div>
       <div><dt>Aggiornare</dt><dd>Scarica la versione nuova e trascinala al posto della vecchia. I tuoi dati restano.</dd></div>
-      <div><dt>Quanto è provata</dt><dd>È il progetto di un DJ e cambia spesso. Provala con il tuo proiettore prima della serata.</dd></div>
+      <div><dt>Quanto è provata</dt><dd>È il progetto di un DJ e cambia spesso. La versione 9 è una beta e non ha ancora suonato in una serata vera. Provala con il tuo proiettore prima della serata.</dd></div>
     </dl>
   </div></section>
 </main>
@@ -215,7 +278,7 @@
   <p>zUglitchMatrix non è collegata a DJUCED, Hercules, Teenage Engineering, Vivaldi o Apple. Usa <a href="https://threejs.org">three.js</a> e <a href="https://nodejs.org">Node.js</a>, con le loro licenze dentro il file che scarichi.</p>
 </div></footer>
 
-<script type="application/json" id="novita-pronte">"- **Il drop stacca.** Prima del drop vedi solo una fascia del visual, scura e in grigio, che nel build-up si chiude. Sul drop si apre tutto, con la sua luce e il suo colore.\n- **Quanto stacca lo decidi tu.** PREP, Impostazioni, STACCO: FULL (di partenza), HALF, oppure OFF per avere il visual sempre intero.\n- **Se il proiettore è debole** e nel groove si vede poco, metti STACCO su HALF.\n\nImpronta SHA-256 di `zUglitchMatrix-2026.12.26.3-Apple.dmg`:\n`a4cd96f0b352affa53bef18634460a8c2456e195c4344be1010e7cd2af432821`\n"</script>
+<script type="application/json" id="novita-pronte">"- **Versione 9, in beta: un brano, un mondo.** Ogni brano ha cinque visual suoi e al drop torna sempre lo stesso. I mondi sono nove, come i piani di un palazzo: più il brano è forte, più si sale. Si sceglie all'avvio, la 8 resta com'era.\n- **Cinquantacinque visual noir** nella versione 8: una cosa sola, su nero.\n- **Cambi più lenti fuori dal drop**, nella 8. Per circa quattro battute i due visual stanno nella stessa scena, poi uno diventa l'altro. Sul drop il cambio resta secco.\n- **Tutti i proiettori insieme.** Con almeno due schermi esterni, nel menu di avvio: la stessa immagine va su tutti.\n- **KO II, nella 9.** Fa da microfono per gli annunci e suona la stazione effetti con i pad.\n- **La 9 non ha ancora suonato in una serata vera.** Provala prima, e per una serata importante usa la 8.\n\nImpronta SHA-256 di `zUglitchMatrix-2026.12.26.4-Apple.dmg`:\n`469db9faf5c366fbc11885e5fa163987ceeadc037b4280d8fe70dfc28dd4f4fb`\n"</script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -252,6 +315,196 @@
     b.onpointerleave = (e) => { if (e.pointerType === 'mouse') end(); };
     b.onclick = (e) => { if (e.pointerType === 'mouse' && !still) return; b.wanted ? end() : start(); };
   }
+
+  // i mondi: la fascia che si chiude e il drop che si apre sono quelli dell'app (engine/director/held.ts, FR-191)
+  const worlds = () => {
+    const box = $('.worlds'), canvas = box.querySelector('canvas'), hold = $('.hold'), label = hold.querySelector('span'), lift = $('.lift');
+    const floors = $$('[data-world]');
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+    const FRAG = `
+      precision highp float;
+      uniform sampler2D from, to;
+      uniform vec2 size;
+      uniform vec4 held;                  // apertura, luce, colore, riga
+      uniform float trip, speed, zoom, seed;
+      const float FLOOR = 1.22;           // un piano: l'immagine e il solaio
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      vec3 shaft(vec2 uv) {
+        float n = uv.y / FLOOR, f = floor(n + 0.5), y = uv.y - f * FLOOR;
+        // i mondi stanno a 0 (da dove parti) e a +1 o -1 (dove arrivi); fra uno e l'altro il solaio, con il suo spigolo di luce
+        if (abs(y) > 0.5) return vec3(0.02 + 0.2 * smoothstep(0.012, 0.0, abs(abs(y) - 0.51)));
+        float ratio = size.x / size.y / (16.0 / 9.0);
+        vec2 p = vec2(uv.x, y) * (ratio > 1.0 ? vec2(1.0, 1.0 / ratio) : vec2(ratio, 1.0)) / zoom + 0.5;
+        return abs(f) < 0.5 ? texture2D(from, p).rgb : texture2D(to, p).rgb;
+      }
+      void main() {
+        vec2 v = gl_FragCoord.xy / size;
+        vec2 uv = vec2(v.x - 0.5, v.y - 0.5 + trip * FLOOR);
+        vec3 c = vec3(0.0);
+        float jitter = hash(gl_FragCoord.xy + seed);
+        for (int i = 0; i < 8; i++) c += shaft(uv + vec2(0.0, speed * ((float(i) + jitter) / 8.0 - 0.5)));
+        c /= 8.0;
+        c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, held.z) * held.y;
+        if (held.x < 1.39) {
+          float y = abs(v.y - 0.5) * 2.0, soft = 0.02 + 0.3 * min(1.0, held.x) * (1.0 - 0.8 * held.w);
+          c *= 1.0 - smoothstep(held.x - soft * 0.3, held.x + soft, y);
+          c += vec3(0.42 * held.w * held.y) * smoothstep(3.0 / size.y, 0.0, abs(y - held.x)) * smoothstep(1.0, 0.25, abs(v.x - 0.5) * 2.0);
+        }
+        gl_FragColor = vec4(c + (hash(gl_FragCoord.xy + seed * 1.7) - 0.5) * 0.025, 1.0);
+      }`;
+    const shader = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); return s; };
+    const program = gl && gl.createProgram();
+    if (gl) {
+      gl.attachShader(program, shader(gl.VERTEX_SHADER, 'attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }'));
+      gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(program);
+    }
+    // senza WebGL resta la foto, con i nomi e le note
+    const works = gl && gl.getProgramParameter(program, gl.LINK_STATUS);
+    if (!works) { canvas.remove(); hold.remove(); }
+    else {
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const at = gl.getAttribLocation(program, 'at');
+      gl.enableVertexAttribArray(at);
+      gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    }
+    const U = works ? Object.fromEntries(['from', 'to', 'size', 'held', 'trip', 'speed', 'zoom', 'seed'].map((n) => [n, gl.getUniformLocation(program, n)])) : {};
+    const picture = (unit) => {
+      const texture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return (video) => { if (ready(video)) { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } };
+    };
+    const ready = (v) => v && v.readyState >= 2 && !v.seeking;
+    const put = works ? [picture(0), picture(1)] : [];
+    if (works) { gl.uniform1i(U.from, 0); gl.uniform1i(U.to, 1); }
+
+    // due video per mondo, caricati quando servono
+    const films = {};
+    const filmOf = (id, part) => {
+      if (films[id + part]) return films[id + part];
+      const v = films[id + part] = Object.assign(document.createElement('video'), { muted: true, loop: part === 'groove', playsInline: true, preload: 'auto', src: `video/mondi/${id}-${part}.mp4` });
+      // un video che non si apre: ci riprova una volta, poi lo dice
+      v.onerror = () => { if (v.again) v.lost = true; else { v.again = true; setTimeout(() => { v.load(); if (part === 'groove') play(v); }, 600); } };
+      return v;
+    };
+    const play = (v) => { if (!still) v.play().catch(() => {}); };
+
+    const HELD = { open: 0.48, light: 0.5, slit: 0.04, close: 2.4, enough: 0.5, whole: 1.4 };
+    let here = 'sottoterra', going = null, way = 1, trip = 0, open = 0.48, light = 0, colour = 0, line = 0, near = 0, zoom = 1;
+    let state = 'groove', since = 0, seen = false, last = 0;
+    const say = (text) => { if (label.textContent !== text) label.textContent = text; };
+    const toward = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
+    const enter = (next) => { state = next; since = 0; box.classList.toggle('drop', next === 'drop'); };
+
+    const press = () => { if (state !== 'groove' || going || !seen || !box.classList.contains('live')) return; enter('build'); const d = filmOf(here, 'drop'); d.pause(); d.currentTime = 0; };
+    const release = () => {
+      if (state !== 'build') return;
+      if (near < HELD.enough) { enter('groove'); say('TIENI DI PIÙ'); return; }
+      enter('wait');
+    };
+    const ride = (id) => {
+      const button = floors.find((f) => f.dataset.world === id), to = floors.indexOf(button), from = floors.findIndex((f) => f.dataset.world === here);
+      for (const f of floors) f.setAttribute('aria-pressed', String(f === button));
+      lift.style.setProperty('--floor', to);
+      $('.here').textContent = button.textContent;
+      $('.here + p').textContent = button.dataset.note;
+      if (!works) { here = id; return; }
+      if (id === (going ?? here)) return;
+      if (going) here = trip > 0.5 ? going : here;
+      if (id === here) { going = null; trip = 0; return; }
+      if (state !== 'groove') enter('groove');
+      way = to < from ? 1 : -1; trip = 0; going = id;
+      play(filmOf(id, 'groove'));
+    };
+
+    const step = (now) => {
+      if (!seen) return;
+      requestAnimationFrame(step);
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now; since += dt;
+      const groove = filmOf(here, 'groove'), drop = filmOf(here, 'drop');
+      // l'ascensore: parte subito, e fra un piano e l'altro aspetta il video se non è arrivato
+      let speed = 0;
+      if (going) {
+        const next = filmOf(going, 'groove'), was = trip;
+        if (trip < 0.5 || ready(next)) trip = Math.min(1, trip + dt * (still ? 99 : 0.35 + 6 * trip * (1 - trip)));
+        else trip = toward(trip, 0.52, 3, dt);
+        speed = (trip - was) * way * 2.2;
+        put[1](next);
+        if (trip >= 1) { groove.pause(); drop.pause(); put[0](next); here = going; going = null; trip = 0; speed = 0; }
+      }
+      near = state === 'build' || state === 'wait' ? Math.min(1, near + dt / HELD.close) : Math.max(0, near - dt * 3);
+      let look;
+      if (state === 'wait') {
+        look = [HELD.slit, 0, 0, 0, 30];
+        if (drop.lost) enter('groove');
+        if (ready(drop)) { enter('drop'); play(drop); zoom = 1.12; }
+      }
+      if (state === 'drop') {
+        look = [HELD.whole, 1, 1, 0, Infinity];
+        if (since > 5.4) { drop.pause(); enter('after'); play(groove); }
+      } else if (state === 'after') {
+        look = [HELD.open, 0, 0, 0, 9];
+        if (since > 0.5) enter('groove');
+      } else if (state !== 'wait') {
+        const far = near * near, beat = still ? 1 : (groove.currentTime * 2) % 1;
+        look = [HELD.slit + (HELD.open - HELD.slit) * (1 - far) ** 1.2 + 0.045 * (1 - far) * Math.exp(-5 * beat), HELD.light + (0.95 - HELD.light) * far, 0, far, state === 'build' ? 9 : 5];
+      }
+      const [o, l, c, e, rate] = look, move = (from, to) => (rate === Infinity ? to : toward(from, to, rate, dt));
+      open = move(open, o); light = move(light, l); colour = move(colour, c); line = move(line, e);
+      zoom = toward(zoom, 1, 2.2, dt);
+      put[0](state === 'drop' || (state === 'after' && since < 0.45) ? drop : groove);
+      if (ready(groove)) box.classList.add('live');
+      hold.style.setProperty('--in', state === 'drop' ? 1 : near);
+      if (state === 'build') say(near < HELD.enough ? 'BUILD-UP' : 'LASCIA');
+      else if (state === 'drop') say('DROP');
+      else if (state === 'wait' || !ready(groove) || (going && trip > 0.5 && !ready(filmOf(going, 'groove')))) say([groove, drop, going && filmOf(going, 'groove')].some((v) => v && v.lost) ? 'VIDEO NON DISPONIBILE' : 'CARICO');
+      else if (since > 1.4 || label.textContent !== 'TIENI DI PIÙ') say('TIENI PREMUTO, POI LASCIA');
+
+      const scale = Math.min(devicePixelRatio, 1.5), w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      gl.uniform2f(U.size, w, h);
+      gl.uniform4f(U.held, open, light, colour, line);
+      gl.uniform1f(U.trip, trip * way);
+      gl.uniform1f(U.speed, speed);
+      gl.uniform1f(U.zoom, zoom);
+      gl.uniform1f(U.seed, still ? 0 : (now % 997));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    for (const f of floors) {
+      f.onclick = () => ride(f.dataset.world);
+      f.onpointerenter = () => { if (works && seen) filmOf(f.dataset.world, 'groove'); };
+    }
+    if (!works) return;
+    hold.onpointerdown = (e) => { if (e.button === 0) { hold.setPointerCapture(e.pointerId); press(); } };
+    hold.onpointerup = release;
+    hold.onpointercancel = () => { if (state === 'build') enter('groove'); };
+    hold.oncontextmenu = (e) => e.preventDefault();
+    const key = (e) => e.key === ' ' || e.key === 'Enter';
+    hold.onkeydown = (e) => { if (key(e)) { e.preventDefault(); if (!e.repeat) press(); } };
+    hold.onkeyup = (e) => { if (key(e)) { e.preventDefault(); release(); } };
+    hold.onblur = () => { if (state === 'build') enter('groove'); };
+    // uno screen reader preme e basta: il build-up va da solo
+    hold.onclick = (e) => { if (e.detail === 0 && state === 'groove') { press(); setTimeout(release, 2600); } };
+    canvas.addEventListener('webglcontextlost', () => { seen = false; box.classList.remove('live'); canvas.hidden = true; hold.hidden = true; });
+    // si carica quando sta per arrivare, e si ferma quando non si vede
+    new IntersectionObserver((all, me) => { if (all.some((x) => x.isIntersecting)) { me.disconnect(); filmOf(here, 'groove'); filmOf(here, 'drop'); } }, { rootMargin: '100% 0px' }).observe(box);
+    new IntersectionObserver((all) => {
+      const now = all.at(-1).isIntersecting;
+      if (now === seen) return;
+      seen = now;
+      if (seen) { play(filmOf(here, 'groove')); last = performance.now(); requestAnimationFrame(step); }
+      else { for (const v of Object.values(films)) v.pause(); if (state !== 'groove') enter('groove'); }
+    }).observe(box);
+  };
+  worlds();
 
   // le novità: i punti dell'elenco delle note, con grassetti e link; tutto il resto è testo
   const news = (notes) => {

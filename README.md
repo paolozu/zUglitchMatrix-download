@@ -4,7 +4,7 @@
 
 Visual per DJ set che ascoltano la musica dal microfono e cambiano sul drop, da soli. Nata per UK Garage, UK bass e Drum & Bass. Gratis, per Mac con processore Apple (M1 e successivi).
 
-**[Vai alla pagina](https://paolozu.github.io/zUglitchMatrix-download/)** · **[Scarica la versione 2026.12.26.3](https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.3/zUglitchMatrix-2026.12.26.3-Apple.dmg)** (76 MB) · [Tutte le versioni](https://github.com/paolozu/zUglitchMatrix-download/releases)
+**[Vai alla pagina](https://paolozu.github.io/zUglitchMatrix-download/)** · **[Scarica la versione 2026.12.26.4](https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.4/zUglitchMatrix-2026.12.26.4-Apple.dmg)** (84 MB) · [Tutte le versioni](https://github.com/paolozu/zUglitchMatrix-download/releases)
 
 ## Installazione
 
