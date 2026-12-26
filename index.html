@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zUglitchMatrix: il drop si vede</title>
+<meta name="description" content="Visual per DJ set che ascoltano la musica e cambiano sul drop, da soli. App gratuita per Mac con processore Apple.">
+<meta property="og:title" content="zUglitchMatrix">
+<meta property="og:description" content="Visual per DJ set che ascoltano la musica e cambiano sul drop, da soli.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paolozu.github.io/zUglitchMatrix-download/">
+<meta property="og:image" content="https://paolozu.github.io/zUglitchMatrix-download/img/anteprima.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icona-32.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icona-180.png">
+<style>
+  /* Il sistema dell'app (DESIGN.md): nero pieno, bianco spento del marchio, un rosso solo dove c'è il drop. */
+  :root {
+    color-scheme: dark;
+    --ink: #e4e2dd; --muted: #a09e99; --line: #262626; --panel: #0b0b0b; --drop: #b3141c;
+    --display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --text: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: #000; scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; color: var(--ink); font: 17px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: 3px; }
+  p { margin: 0; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
+  h1, h2 { font-family: var(--display); font-weight: 900; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(46px, 9.4vw, 148px); line-height: .92; letter-spacing: -.045em; }
+  h2 { font-size: clamp(30px, 4.4vw, 60px); line-height: 1; letter-spacing: -.035em; }
+  h3 { font: 600 17px/1.4 var(--text); margin: 0 0 4px; }
+  strong { color: var(--ink); font-weight: 600; }
+  img, video { display: block; width: 100%; height: auto; background: #000; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  ::selection { background: var(--ink); color: #000; }
+  .wrap { width: min(1320px, 100% - 64px); margin: 0 auto; }
+
+  .top { position: absolute; inset: 0 0 auto; z-index: 3; }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .top a { text-decoration: none; }
+  .name { font: 900 20px var(--display); letter-spacing: -.03em; }
+  .top nav { display: flex; gap: 28px; font-size: 15px; }
+  .top nav a { padding: 10px 0; }
+  .top nav a:hover { text-decoration: underline; }
+
+  /* Il brano: il video attraversa le quattro parti, la riga sotto dice dove siamo. */
+  .hero { position: relative; }
+  .film { position: relative; height: min(100svh - 76px, 62vw); min-height: 520px; overflow: hidden; }
+  .film video { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+  .film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 22%, #0000 34%, #000c 82%, #000); }
+  .say { position: absolute; z-index: 2; inset: auto 0 36px; }
+  .under { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 64px; margin-top: 22px; }
+  .under > p { font-size: clamp(17px, 1.5vw, 21px); line-height: 1.5; color: var(--ink); max-width: 46ch; }
+  .track { display: flex; align-items: stretch; height: 76px; border-block: 1px solid var(--line); }
+  .track button { font: 500 14px var(--mono); color: var(--muted); background: none; border: 0; cursor: pointer; }
+  .track .stop { width: 76px; border-right: 1px solid var(--line); color: var(--ink); }
+  .track .part { position: relative; flex: var(--sec) 1 0; min-width: 0; text-align: left; padding: 0 20px; border-right: 1px solid var(--line); overflow: hidden; }
+  .track .part:last-child { border-right: 0; }
+  .track .part i { position: absolute; inset: 0; background: #1c1c1c; transform-origin: left; transform: scaleX(var(--at, 0)); }
+  .track .part.drop i { background: var(--drop); }
+  .track .part span { position: relative; }
+  .track .part.now, .track .part:hover { color: var(--ink); }
+
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .btn { display: inline-flex; align-items: center; min-height: 60px; padding: 0 30px; border-radius: 14px; background: var(--ink); color: #000; font: 800 19px var(--text); text-decoration: none; }
+  .btn:hover { background: #fff; }
+  .get p { font-size: 14px; line-height: 1.5; }
+
+  section { padding: 128px 0 0; }
+  .lead { margin-top: 24px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 72px; align-items: start; }
+  .shot { border: 1px solid var(--line); border-radius: 12px; }
+  .facts { margin: 40px 0 0; display: grid; gap: 24px; }
+  .facts p { font-size: 16px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 56px; }
+  .grid button { position: relative; padding: 0; border: 0; background: #000; cursor: pointer; aspect-ratio: 16 / 9; overflow: hidden; }
+  .grid img, .grid video { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+  .grid button:focus-visible { outline-offset: -3px; }
+
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; margin-top: 48px; }
+  .ways > div, .steps li, dl > div { border-top: 1px solid var(--line); padding-top: 20px; }
+  .steps { list-style: none; counter-reset: n; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .steps li { counter-increment: n; }
+  .steps li::before { content: counter(n); display: block; font: 900 40px/1 var(--display); margin-bottom: 20px; }
+  .steps p, .ways p { font-size: 16px; }
+
+  .news ul { list-style: none; margin: 40px 0 0; padding: 0; }
+  .news li { border-top: 1px solid var(--line); padding: 16px 0; color: var(--muted); max-width: 72ch; }
+  .news > .wrap > p { margin-top: 16px; }
+  dl { margin: 48px 0 0; }
+  dl > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 8px 72px; padding-bottom: 20px; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--muted); max-width: 60ch; }
+
+  footer { margin-top: 128px; border-top: 1px solid var(--line); padding: 32px 0 64px; font-size: 14px; }
+  footer p { max-width: 90ch; }
+
+  @media (max-width: 900px) {
+    .wrap { width: calc(100% - 40px); }
+    .film { height: calc(100svh - 76px); min-height: 640px; }
+    .pair, .ways, dl > div { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    dl > div { gap: 4px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    section { padding-top: 88px; }
+    .track .stop { width: 60px; }
+    .track .part { padding: 0 8px; font-size: 10px; }
+    .top nav a:not(:last-child) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="name" href="#su">zUglitchMatrix</a>
+  <nav aria-label="Sezioni"><a href="#visual">Visual</a><a href="#installa">Installa</a><a href="#novita">Novità</a></nav>
+</div></header>
+
+<main id="su">
+  <div class="hero">
+    <div class="film">
+      <video id="film" muted loop playsinline preload="metadata" poster="img/film.jpg" src="video/film.mp4" aria-label="Un visual di zUglitchMatrix durante un brano: groove, breakdown, build-up, drop"></video>
+      <div class="say"><div class="wrap">
+        <h1>Il drop si vede</h1>
+        <div class="under">
+        <p>zUglitchMatrix ascolta la musica dal microfono e muove i visual sul proiettore. Nel build-up la tensione sale, sul drop cambiano. Tu pensi a mixare.</p>
+        <div class="get">
+          <a class="btn" data-dmg href="https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.2/zUglitchMatrix-2026.12.26.2-Apple.dmg">Scarica per Mac</a>
+          <p>Versione <span data-version>2026.12.26.2</span>, <span data-mb>76</span> MB, gratis.<br>Per processori Apple, M1 e successivi.</p>
+        </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="track" role="group" aria-label="Le parti del brano nel video">
+      <button class="stop" id="stop" type="button" aria-label="Ferma il video">STOP</button>
+      <button class="part" type="button" data-sec="4" style="--sec:4"><i></i><span>GROOVE</span></button>
+      <button class="part" type="button" data-sec="4" style="--sec:4"><i></i><span>BREAKDOWN</span></button>
+      <button class="part" type="button" data-sec="6" style="--sec:6"><i></i><span>BUILD-UP</span></button>
+      <button class="part drop" type="button" data-sec="8" style="--sec:8"><i></i><span>DROP</span></button>
+    </div>
+  </div>
+
+  <section><div class="wrap pair">
+    <div>
+      <h2>Riconosce il brano mentre suona</h2>
+      <p class="lead">È nata per UK Garage, UK bass e Drum &amp; Bass. Non serve una console: basta il microfono del Mac.</p>
+      <div class="facts">
+        <div><h3>Sente dove sei</h3><p>Groove, breakdown, build-up e drop. Un visual nuovo entra sul drop, quello calmo nel breakdown.</p></div>
+        <div><h3>Con DJUCED è più precisa</h3><p>Se suoni con DJUCED segue il brano in onda. Confermi i drop una volta e la volta dopo arrivano al punto giusto.</p></div>
+        <div><h3>Resta in mano tua</h3><p>Scegli l'ordine dei visual, decidi quale va su un certo drop, o lascia fare a lei. Un tasto porta tutto a nero.</p></div>
+      </div>
+    </div>
+    <img class="shot" src="img/serata.webp" width="1440" height="900" loading="lazy" alt="La schermata Serata: il visual in onda, il prossimo e i comandi">
+  </div></section>
+
+  <section id="visual"><div class="wrap">
+    <h2>Più di cento visual</h2>
+    <p class="lead">Li disegna il Mac in quel momento, non sono video: si muovono con la cassa e il basso di quello che stai suonando. In bianco e nero, al massimo con un colore solo.</p>
+    <div class="grid">
+<!-- le caselle: ferme, si muovono quando ci passi sopra o le premi -->
+      <button type="button" data-video="video/dead-tape.mp4" aria-label="Guarda il visual Dead Tape in movimento"><img src="img/dead-tape.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/speaker-wall.mp4" aria-label="Guarda il visual Speaker Wall in movimento"><img src="img/speaker-wall.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/night-owl.mp4" aria-label="Guarda il visual Night Owl in movimento"><img src="img/night-owl.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/listening-post.mp4" aria-label="Guarda il visual Listening Post in movimento"><img src="img/listening-post.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/cracked-bust.mp4" aria-label="Guarda il visual Cracked Bust in movimento"><img src="img/cracked-bust.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/night-loom.mp4" aria-label="Guarda il visual Night Loom in movimento"><img src="img/night-loom.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/flap-board.mp4" aria-label="Guarda il visual Flap Board in movimento"><img src="img/flap-board.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/tight-knot.mp4" aria-label="Guarda il visual Tight Knot in movimento"><img src="img/tight-knot.webp" alt="" loading="lazy"></button>
+      <button type="button" data-video="video/black-umbrellas.mp4" aria-label="Guarda il visual Black Umbrellas in movimento"><img src="img/black-umbrellas.webp" alt="" loading="lazy"></button>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Da DJ o da VJ</h2>
+    <div class="ways">
+      <div><h3>DJ</h3><p>I visual vanno da soli mentre mixi. Dal pannello vedi che cosa viene dopo, fai partire un drop a mano e aggiungi dieci effetti con i tasti da 1 a 0.</p></div>
+      <div><h3>VJ</h3><p>I visual li suoni tu con i pad di un KO II (EP-133). Ogni colpo parte subito, senza aspettare il battito. Va bene anche con una band.</p></div>
+    </div>
+  </div></section>
+
+  <section id="installa"><div class="wrap">
+    <h2>Installa</h2>
+    <ol class="steps">
+      <li><h3>Vivaldi</h3><p>L'app si apre in questo browser gratuito. <a href="https://vivaldi.com/download/">Scaricalo</a> e mettilo in Applicazioni.</p></li>
+      <li><h3>zUglitchMatrix</h3><p><a data-dmg href="https://github.com/paolozu/zUglitchMatrix-download/releases/download/v2026.12.26.2/zUglitchMatrix-2026.12.26.2-Apple.dmg">Scarica il file</a>, aprilo e trascina l'app in Applicazioni.</p></li>
+      <li><h3>Prima apertura</h3><p>macOS la blocca, perché non ha il certificato a pagamento di Apple. Vai in Impostazioni di Sistema, Privacy e sicurezza, in fondo, e premi «Apri comunque».</p></li>
+      <li><h3>Microfono</h3><p>Nel menu dell'app scegli una volta «Prima configurazione» e dai il permesso. Poi scegli DJ o VJ.</p></li>
+    </ol>
+  </div></section>
+
+  <section class="news" id="novita"><div class="wrap">
+    <h2>Novità</h2>
+    <p>Versione <span data-version>2026.12.26.2</span><span data-day></span>. <a href="https://github.com/paolozu/zUglitchMatrix-download/releases">Tutte le versioni</a></p>
+    <ul id="novita-elenco"></ul>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Da sapere</h2>
+    <dl>
+      <div><dt>Luci lampeggianti</dt><dd>I drop hanno lampi forti. Non usarla dove c'è chi soffre di epilessia fotosensibile, e avvisa il locale.</dd></div>
+      <div><dt>Internet</dt><dd>Serve solo per scaricarla. In serata funziona senza rete.</dd></div>
+      <div><dt>I tuoi dati</dt><dd>Restano sul Mac: immagini, drop confermati, impostazioni. L'audio del microfono viene ascoltato e non esce dal computer.</dd></div>
+      <div><dt>Aggiornare</dt><dd>Scarica la versione nuova e trascinala al posto della vecchia. I tuoi dati restano.</dd></div>
+      <div><dt>Quanto è provata</dt><dd>È il progetto di un DJ e cambia spesso. Provala con il tuo proiettore prima della serata.</dd></div>
+    </dl>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>zUglitchMatrix si usa gratis. Il codice e i visual restano del loro autore. Non è collegata a DJUCED, Hercules, Teenage Engineering, Vivaldi o Apple. Usa <a href="https://threejs.org">three.js</a> e <a href="https://nodejs.org">Node.js</a>, con le loro licenze dentro il file che scarichi.</p>
+</div></footer>
+
+<script type="application/json" id="novita-pronte">"La prima versione pubblica.\n\n- **I drop si vedono.** I visual entrano in drop dove il drop c'è, ci restano finché dura e lì si muovono di più.\n- **PROVINO.** Tutti i visual in fila: dai un voto a ciascuno, e l'app sceglie più spesso quelli che ti piacciono.\n- **Una scaletta diversa ogni sera.** I visual non cominciano sempre uguali e lo stesso passaggio non si ripete.\n- **L'arco della serata.** Dai visual più spogli ai più pieni, a mano o con l'ora. È spento di partenza.\n- **La taratura del proiettore.** Una figura con dieci grigi e una manopola che schiarisce solo gli scuri.\n- **I drop seguono il file.** Se sposti un brano, i drop che hai confermato restano.\n- **Le clip dei drop.** Un video con la musica a ogni drop. Sono spente di partenza: nei momenti più pesanti possono far perdere qualche fotogramma.\n\n**Non ancora provata** su altri Mac oltre a quello dove è nata. Se qualcosa non va, scrivilo nelle [segnalazioni](https://github.com/paolozu/zUglitchMatrix-download/issues).\n\nImpronta SHA-256 di `zUglitchMatrix-2026.12.26.2-Apple.dmg`:\n`8d7480677a3181ef153e08252b41de465ba8672c17d6f217177a5719844444e6`\n"</script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+  // il film: dove siamo nel brano
+  const film = $('#film'), stop = $('#stop'), parts = $$('.part');
+  let from = 0;
+  for (const p of parts) { p.from = from; from += p.sec = Number(p.dataset.sec); p.onclick = () => { film.currentTime = p.from + 0.01; film.play(); }; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = () => {
+    for (const p of parts) {
+      const at = Math.min(1, Math.max(0, (film.currentTime - p.from) / p.sec));
+      p.style.setProperty('--at', at);
+      p.classList.toggle('now', at > 0 && at < 1);
+    }
+    if (!film.paused) requestAnimationFrame(draw);
+  };
+  const says = () => { stop.textContent = film.paused ? 'PLAY' : 'STOP'; stop.setAttribute('aria-label', film.paused ? 'Fai partire il video' : 'Ferma il video'); draw(); };
+  film.onplay = film.onpause = film.onseeked = says;
+  stop.onclick = () => (film.paused ? film.play() : film.pause());
+  says();
+  if (!still) film.play().catch(() => {});
+
+  // le caselle
+  for (const b of $$('[data-video]')) {
+    const start = () => {
+      if (b.querySelector('video')) return;
+      const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, src: b.dataset.video });
+      v.oncanplay = () => { v.oncanplay = null; b.append(v); v.play().catch(() => {}); };
+      b.wanted = v; v.load();
+    };
+    const end = () => { if (b.wanted) { b.wanted.oncanplay = null; b.wanted.remove(); b.wanted = null; } };
+    b.onpointerenter = (e) => { if (e.pointerType === 'mouse' && !still) start(); };
+    b.onpointerleave = (e) => { if (e.pointerType === 'mouse') end(); };
+    b.onclick = (e) => { if (e.pointerType === 'mouse' && !still) return; b.wanted ? end() : start(); };
+  }
+
+  // le novità: i punti dell'elenco delle note, con grassetti e link; tutto il resto è testo
+  const news = (notes) => {
+    const items = notes.split('\n').filter((l) => /^[-*] /.test(l)).map((l) => {
+      const li = document.createElement('li');
+      for (const piece of l.slice(2).split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:[^)\s]+\))/)) {
+        const link = /^\[([^\]]+)\]\((https:[^)\s]+)\)$/.exec(piece);
+        if (link) li.append(Object.assign(document.createElement('a'), { textContent: link[1], href: link[2] }));
+        else if (piece.startsWith('**')) li.append(Object.assign(document.createElement('strong'), { textContent: piece.slice(2, -2) }));
+        else li.append(piece);
+      }
+      return li;
+    });
+    $('#novita-elenco').replaceChildren(...items);
+  };
+  news(JSON.parse($('#novita-pronte').textContent));
+
+  // l'ultima release di GitHub, se risponde: la pagina è giusta anche senza
+  fetch('https://api.github.com/repos/paolozu/zUglitchMatrix-download/releases/latest').then((r) => (r.ok ? r.json() : null)).then((r) => {
+    const dmg = r && r.assets.find((a) => a.name.endsWith('.dmg'));
+    if (!dmg) return;
+    for (const e of $$('[data-version]')) e.textContent = r.tag_name.replace(/^v/, '');
+    for (const e of $$('[data-mb]')) e.textContent = Math.round(dmg.size / 1e6);
+    for (const e of $$('[data-dmg]')) e.href = dmg.browser_download_url;
+    $('[data-day]').textContent = ', ' + new Date(r.published_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+    news(r.body || '');
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>
